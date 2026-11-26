@@ -92,11 +92,8 @@ namespace InfrastructureLayer.Migrations
 
             modelBuilder.Entity("DomainLayer.Models.Customer", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("Address")
                         .HasMaxLength(250)
@@ -125,7 +122,7 @@ namespace InfrastructureLayer.Migrations
 
                     b.HasIndex("CreatedById");
 
-                    b.ToTable("Customers");
+                    b.ToTable("Customers", (string)null);
                 });
 
             modelBuilder.Entity("DomainLayer.Models.EmployeePermission", b =>
@@ -140,7 +137,7 @@ namespace InfrastructureLayer.Migrations
 
                     b.HasIndex("PermissionId");
 
-                    b.ToTable("EmployeePermissions");
+                    b.ToTable("EmployeePermissions", (string)null);
                 });
 
             modelBuilder.Entity("DomainLayer.Models.Measurement", b =>
@@ -153,6 +150,9 @@ namespace InfrastructureLayer.Migrations
 
                     b.Property<int>("CustomerId")
                         .HasColumnType("int");
+
+                    b.Property<string>("CustomerId1")
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<int>("MeasurementTypeId")
                         .HasColumnType("int");
@@ -173,13 +173,13 @@ namespace InfrastructureLayer.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CustomerId");
+                    b.HasIndex("CustomerId1");
 
                     b.HasIndex("MeasurementTypeId");
 
                     b.HasIndex("UpdatedById");
 
-                    b.ToTable("Measurement");
+                    b.ToTable("Measurement", (string)null);
                 });
 
             modelBuilder.Entity("DomainLayer.Models.MeasurementType", b =>
@@ -209,7 +209,7 @@ namespace InfrastructureLayer.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("MeasurementType");
+                    b.ToTable("MeasurementType", (string)null);
                 });
 
             modelBuilder.Entity("DomainLayer.Models.Order", b =>
@@ -232,6 +232,9 @@ namespace InfrastructureLayer.Migrations
                     b.Property<int>("CustomerId")
                         .HasColumnType("int");
 
+                    b.Property<string>("CustomerId1")
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<DateTime?>("DueDate")
                         .HasColumnType("datetime2");
 
@@ -250,9 +253,9 @@ namespace InfrastructureLayer.Migrations
 
                     b.HasIndex("AssignedToId");
 
-                    b.HasIndex("CustomerId");
+                    b.HasIndex("CustomerId1");
 
-                    b.ToTable("Order");
+                    b.ToTable("Order", (string)null);
                 });
 
             modelBuilder.Entity("DomainLayer.Models.Permission", b =>
@@ -272,7 +275,7 @@ namespace InfrastructureLayer.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Permissions");
+                    b.ToTable("Permissions", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -442,9 +445,7 @@ namespace InfrastructureLayer.Migrations
                 {
                     b.HasOne("DomainLayer.Models.Customer", "Customer")
                         .WithMany("Measurements")
-                        .HasForeignKey("CustomerId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("CustomerId1");
 
                     b.HasOne("DomainLayer.Models.MeasurementType", "MeasurementType")
                         .WithMany()
@@ -473,9 +474,7 @@ namespace InfrastructureLayer.Migrations
 
                     b.HasOne("DomainLayer.Models.Customer", "Customer")
                         .WithMany("Orders")
-                        .HasForeignKey("CustomerId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("CustomerId1");
 
                     b.Navigation("AssignedTo");
 
