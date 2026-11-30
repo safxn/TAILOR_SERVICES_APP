@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System.Linq.Dynamic.Core;
+using System.Net;
 
 namespace DomainLayer;
 
@@ -61,71 +62,41 @@ internal sealed class CustomerRepository(AppDbContext _dbContext,
         }
     }
 
-    public async Task<OperationResult> UpdateAsync(UserUpdateDto dto, CancellationToken ct)
+    public async Task<OperationResult> UpdateAsync(CustomerUpdateDto dto,string id, CancellationToken ct)
     {
         try
         {
-            var user = await _userManager.FindByIdAsync(dto.Id);
-            if (user is null) return OperationResult.Fail(UserMessage.NotFound);
+            var customer = await _dbContext.Customers.FindAsync([id], ct);
+            if (customer is null) return OperationResult.Fail(UserMessage.NotFound);
 
-            user.FullName = dto.FullName;
-            user.Email = dto.Email;
-            user.UserName = dto.Email;
-            user.PhoneNumber = dto.PhoneNumber;
-
-            var result = await _userManager.UpdateAsync(user);
-            if (!result.Succeeded)
-                return OperationResult.Fail([.. result.Errors.Select(e => e.Description)]);
-
-            if (!string.IsNullOrWhiteSpace(dto.NewPassword))
-            {
-                var token = await _userManager.GeneratePasswordResetTokenAsync(user);
-                var reset = await _userManager.ResetPasswordAsync(user, token, dto.NewPassword);
-                if (!reset.Succeeded)
-                    return OperationResult.Fail([.. reset.Errors.Select(e => e.Description)]);
-            }
-
+            customer.Update(dto.Name, dto.Phone, dto.Address, dto.Notes);
+            await _dbContext.SaveChangesAsync(ct);
             return OperationResult.Ok();
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Update user failed");
+            _logger.LogError(ex, "Update Customer failed");
             return OperationResult.Fail(UserMessage.Updated);
         }
     }
 
-    public async Task<OperationResult> DeleteAsync(string id, string currentUserId, CancellationToken ct)
+    public async Task<OperationResult> DeleteAsync(string id, CancellationToken ct)
     {
         try
         {
-            var user = await _userManager.FindByIdAsync(id);
-            if (user is null) return OperationResult.Fail(UserMessage.NotFound);
+            var customer = await _dbContext.Customers.FindAsync([id], ct);
+            if (customer is null) return OperationResult.Fail(UserMessage.NotFound);
 
-            if (user.Id == currentUserId)
-                return OperationResult.Fail(UserMessage.CannotDeleteSelf);
-
-            if (await _userManager.IsInRoleAsync(user, "Admin"))
-            {
-                var admins = await _userManager.GetUsersInRoleAsync("Admin");
-                if (admins.Count <= 1)
-                    return OperationResult.Fail(UserMessage.CannotDeleteLastAdmin);
-            }
-
-            var result = await _userManager.DeleteAsync(user);
-            return result.Succeeded
-                ? OperationResult.Ok()
-                : OperationResult.Fail([.. result.Errors.Select(e => e.Description)]);
-        }
-        catch (DbUpdateException ex)
-        {
-            _logger.LogWarning(ex, "Delete user blocked by related records");
-            return OperationResult.Fail("This user has related records (customers, orders, etc.) and cannot be deleted.");
+            _dbContext.Customers.Remove(customer);
+            await _dbContext.SaveChangesAsync(ct);
+            return OperationResult.Ok();
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Delete user failed");
+            _logger.LogError(ex, "Delete Customer failed");
             return OperationResult.Fail(UserMessage.Deleted);
         }
     }
 }
+
 

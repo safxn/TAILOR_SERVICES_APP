@@ -44,7 +44,10 @@ namespace DomainLayer.Models;
 
     public void Update(string name, string? phone, string? address, string? notes)
     {
-        Name = name; Phone = phone; Address = address; Notes = notes;
+        Name = name;
+        Phone = phone; 
+        Address = address; 
+        Notes = notes;
     }
 
     #endregion
