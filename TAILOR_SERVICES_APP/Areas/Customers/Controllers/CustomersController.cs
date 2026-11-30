@@ -9,6 +9,34 @@ namespace TAILOR_SERVICES_APP.Areas.Customers.Controllers
     [Area("Customers")]
     [Route("api/customers")]
     [ApiController]
+    public class UsersController(ILogger<UsersController> logger,
+        IUserRepository repository) : ControllerBase
+    [HttpPost("datatable")]
+    {
+    public async Task<IActionResult> DataTable([FromBody] DataTablesRequest request, CancellationToken ct)
+        {
+            try
+            {
+                var result = await repository.GetGridAsync(request.ToDataSourceRequest(), ct);
+                return Ok(new DataTablesResponse
+                {
+                    Draw = request.Draw,
+                    RecordsTotal = result.Total,
+                    RecordsFiltered = result.Total,
+                    Data = result.Data
+                });
+            }
+            catch (OperationCanceledException)
+            {
+                return Ok(new DataTablesResponse { Draw = request.Draw });
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Users DataTable failed");
+                return Ok(new DataTablesResponse { Draw = request.Draw, Error = "Could not load users." });
+            }
+        }
+}
     //public class CustomersController(ICustomerRepository repo) : ControllerBase
     //{
     //    [HttpPost("grid")]
@@ -44,4 +72,3 @@ namespace TAILOR_SERVICES_APP.Areas.Customers.Controllers
     //        return result.Succeeded ? Ok() : BadRequest(new { errors = result.Errors });
     //    }
     //}
-}
