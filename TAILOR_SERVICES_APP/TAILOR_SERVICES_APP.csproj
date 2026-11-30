@@ -14,7 +14,8 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<Folder Include="Areas\Administration\Controllers\" /> 
+		<Folder Include="Areas\Administration\Controllers\" />
+		<Folder Include="Areas\NewFolder\" /> 
 		<Folder Include="Data\" />
 		<Folder Include="RegisterServices\" />
 		<Folder Include="tailor-ui\models\" />
